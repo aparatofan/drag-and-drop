@@ -307,7 +307,7 @@ final class Exercises_Controller {
 			return $updated;
 		}
 
-		return $this->persist( $post->ID, $payload, $this->wants_publish( $request ) );
+		return $this->persist( $post->ID, $payload, $this->wants_publish( $request ), $this->wants_draft( $request ) );
 	}
 
 	/**
@@ -403,12 +403,17 @@ final class Exercises_Controller {
 	 * is already published stays published rather than silently vanishing from
 	 * a URL the teacher has shared.
 	 *
-	 * @param int   $post_id Exercise post ID.
-	 * @param array $payload Raw payload.
-	 * @param bool  $publish Whether the caller asked to publish.
+	 * The one way back down is an explicit "draft" status on an update — the
+	 * generator's Back to draft, which the teacher has confirmed. Only status
+	 * changes; the content is stored exactly as for any other draft save.
+	 *
+	 * @param int   $post_id   Exercise post ID.
+	 * @param array $payload   Raw payload.
+	 * @param bool  $publish   Whether the caller asked to publish.
+	 * @param bool  $unpublish Whether the caller explicitly asked for a draft.
 	 * @return \WP_REST_Response
 	 */
-	private function persist( int $post_id, array $payload, bool $publish ): \WP_REST_Response {
+	private function persist( int $post_id, array $payload, bool $publish, bool $unpublish = false ): \WP_REST_Response {
 		$message   = '';
 		$publishing = false;
 
@@ -429,6 +434,15 @@ final class Exercises_Controller {
 				array(
 					'ID'          => $post_id,
 					'post_status' => 'publish',
+				)
+			);
+		}
+
+		if ( ! $publish && $unpublish && 'publish' === get_post_status( $post_id ) ) {
+			wp_update_post(
+				array(
+					'ID'          => $post_id,
+					'post_status' => 'draft',
 				)
 			);
 		}
@@ -457,6 +471,22 @@ final class Exercises_Controller {
 		$body = is_array( $body ) ? $body : (array) $request->get_body_params();
 
 		return isset( $body['status'] ) && 'publish' === sanitize_key( (string) $body['status'] );
+	}
+
+	/**
+	 * Did the request explicitly ask for a draft?
+	 *
+	 * Distinct from "did not ask to publish": a request with no status at all
+	 * leaves a published exercise published.
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @return bool
+	 */
+	private function wants_draft( \WP_REST_Request $request ): bool {
+		$body = $request->get_json_params();
+		$body = is_array( $body ) ? $body : (array) $request->get_body_params();
+
+		return isset( $body['status'] ) && 'draft' === sanitize_key( (string) $body['status'] );
 	}
 
 	/**

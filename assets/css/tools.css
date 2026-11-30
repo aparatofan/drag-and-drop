@@ -477,34 +477,217 @@ body {
 	font-size: 14px;
 }
 
-/* ---------- Share panel (as in Test Maker: QR beside the link) ---------- */
+/* ---------- Approve and share ----------
+   Ported from Translation Drill 1.9.1's teacher.css with the tbtdd- prefix,
+   per docs/APPROVE-AND-SHARE-STANDARD.md. Drill's tokens are mapped to this
+   plugin's: line → border, ink-soft → muted, blue-tint → input, blue-deep →
+   blue-dark, blue-wash → selected-bg, action → blue, green → success,
+   display → font-content, body → font-ui, shadow-md → shadow. The two Drill
+   values with no token here keep the standard's fallback (§3). The .tbt scope
+   and !important are Drill's, there to outrank Divi's button and input rules.
+   The stage card itself stays this plugin's .tbtdd-stage, like stages 1–2. */
 
-.tbtdd-sharebox {
-	display: grid;
-	grid-template-columns: auto minmax(0, 1fr);
-	gap: 32px;
+.tbt .tbtdd-label {
+	display: block;
+	margin-bottom: var(--tbt-s2);
+	color: var(--tbt-ink);
+	font-family: var(--tbt-font-content);
+	font-size: 15px;
+	font-weight: 600;
+}
+
+.tbt .tbtdd-help {
+	margin-top: var(--tbt-s2) !important;
+	color: var(--tbt-muted);
+	font-size: 15px;
+}
+
+.tbt .tbtdd-input {
+	display: block !important;
+	width: 100% !important;
+	max-width: 100% !important;
+	min-width: 0 !important;
+	margin: 0 !important;
+	padding: 13px var(--tbt-s4) !important;
+	border: 1.5px solid var(--tbt-border) !important;
+	border-radius: var(--tbt-radius-control) !important;
+	background-color: var(--tbt-input) !important;
+	box-shadow: none;
+	color: var(--tbt-ink) !important;
+	font-family: var(--tbt-font-ui) !important;
+	font-size: 16px !important;
+	line-height: 1.4 !important;
+	transition: border-color .18s var(--tbt-ease), background-color .18s var(--tbt-ease), box-shadow .18s var(--tbt-ease);
+}
+
+.tbt .tbtdd-input--mono {
+	background-color: var(--tbt-surface) !important;
+	font-family: var(--tbt-mono, ui-monospace, 'SF Mono', Menlo, Consolas, monospace) !important;
+	font-size: 14px !important;
+}
+
+/* Kept from the 2.10.0 share field: Drill's excerpt has no focus rule, and the
+   field must still show where focus is. */
+.tbt .tbtdd-input:focus {
+	border-color: var(--tbt-blue) !important;
+	box-shadow: var(--tbt-focus-ring);
+	outline: none;
+}
+
+.tbt .tbtdd-btn {
+	display: inline-flex !important;
+	align-items: center;
+	justify-content: center;
+	gap: var(--tbt-s2);
+	width: auto !important;
+	min-width: 0 !important;
+	max-width: 100% !important;
+	height: auto !important;
+	min-height: 0 !important;
+	padding: 17px var(--tbt-s7) !important;
+	border: 0;
+	border-radius: var(--tbt-radius-pill) !important;
+	font-family: var(--tbt-font-ui);
+	font-size: 16px !important;
+	font-weight: 600;
+	letter-spacing: .08em;
+	line-height: 1.2 !important;
+	text-align: center;
+	text-decoration: none !important;
+	text-transform: uppercase;
+	white-space: nowrap !important;
+	cursor: pointer;
+	transition: transform .16s var(--tbt-ease), background-color .16s var(--tbt-ease), box-shadow .16s var(--tbt-ease), border-color .16s var(--tbt-ease), color .16s var(--tbt-ease);
+}
+
+/* The display above is !important, so [hidden] needs the same weight here. */
+.tbt .tbtdd-btn[hidden],
+.tbt .tbtdd-linkbtn[hidden] {
+	display: none !important;
+}
+
+.tbt .tbtdd-btn:active {
+	transform: translateY(1px);
+}
+
+.tbt .tbtdd-btn[disabled],
+.tbt .tbtdd-btn[aria-disabled="true"] {
+	opacity: .5;
+	cursor: default;
+}
+
+.tbt .tbtdd-btn:focus-visible,
+.tbt .tbtdd-linkbtn:focus-visible {
+	box-shadow: var(--tbt-focus-ring);
+	outline: none;
+}
+
+.tbt .tbtdd-btn--primary {
+	background-color: var(--tbt-blue) !important;
+	box-shadow: var(--tbt-shadow-action);
+	color: #FFFFFF !important;
+}
+
+.tbt .tbtdd-btn--primary:hover:not([disabled]) {
+	background-color: var(--tbt-action-hover, #4B84CE) !important;
+	color: #FFFFFF !important;
+}
+
+.tbt .tbtdd-btn--ghost {
+	padding: 9px var(--tbt-s5) !important;
+	border: 1.5px solid var(--tbt-border) !important;
+	background-color: var(--tbt-surface) !important;
+	color: var(--tbt-blue-dark) !important;
+	font-family: var(--tbt-font-content);
+	font-size: 15px !important;
+	letter-spacing: .01em;
+	text-transform: none;
+}
+
+.tbt .tbtdd-btn--ghost:hover:not([disabled]) {
+	border-color: var(--tbt-blue) !important;
+	background-color: var(--tbt-selected-bg) !important;
+}
+
+.tbt .tbtdd-btn--ghost.tbtdd-btn--fill {
+	border-color: var(--tbt-blue) !important;
+	background-color: var(--tbt-blue) !important;
+	color: #FFFFFF !important;
+}
+
+.tbt .tbtdd-btn--ghost.tbtdd-btn--fill:hover:not([disabled]) {
+	border-color: var(--tbt-blue-dark) !important;
+	background-color: var(--tbt-blue-dark) !important;
+	color: #FFFFFF !important;
+}
+
+.tbt .tbtdd-linkbtn {
+	display: inline;
+	width: auto !important;
+	min-height: 0 !important;
+	padding: 0 !important;
+	border: 0 !important;
+	background: none !important;
+	color: var(--tbt-blue) !important;
+	font: inherit;
+	font-size: 15px;
+	font-weight: 600;
+	letter-spacing: 0;
+	text-decoration: underline !important;
+	text-transform: none;
+	text-underline-offset: 3px;
+	cursor: pointer;
+}
+
+.tbt .tbtdd-linkbtn[disabled] {
+	opacity: .5;
+	cursor: default;
+}
+
+.tbtdd-save-row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--tbt-s3);
 	align-items: center;
 }
 
-/* A draft has no QR code, so the body takes the whole width. */
-.tbtdd-sharebox:not(:has(.tbtdd-qr:not([hidden]))) {
+.tbt .tbtdd-saved-msg {
+	min-height: 1.5em;
+	margin-top: var(--tbt-s3) !important;
+	color: var(--tbt-success);
+	font-size: 15px;
+	font-weight: 600;
+}
+
+.tbtdd-share {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	gap: var(--tbt-s6);
+	align-items: center;
+	margin-top: var(--tbt-s5);
+	padding-top: var(--tbt-s5);
+	border-top: 2px solid var(--tbt-line-soft, #E8F0FB);
+}
+
+/* A draft in a library row has no QR code, so the body takes the whole width. */
+.tbtdd-share:not(:has(.tbtdd-qr:not([hidden]))) {
 	grid-template-columns: minmax(0, 1fr);
 }
 
-.tbtdd-qr {
+.tbt .tbtdd-qr {
 	display: flex;
 	align-items: center;
 	justify-content: center;
 	width: 216px;
 	height: 216px;
-	margin: 0;
+	margin: 0 !important;
 	border: 3px solid var(--tbt-blue);
 	border-radius: var(--tbt-radius-card);
-	background: var(--tbt-surface);
+	background-color: var(--tbt-surface);
 	box-shadow: var(--tbt-shadow);
 }
 
-.tbtdd-qr[hidden] {
+.tbt .tbtdd-qr[hidden] {
 	display: none;
 }
 
@@ -514,65 +697,50 @@ body {
 	height: 176px;
 }
 
-.tbtdd-sharebox__body {
-	display: flex;
-	flex-direction: column;
-	gap: 24px;
+.tbtdd-share-body {
 	min-width: 0;
 }
 
-.tbtdd-sharebox__note {
-	margin: 0;
-	font-size: 15px;
+/* Put it in a lesson, under the student link (standard §5). */
+.tbtdd-sharefield + .tbtdd-sharefield {
+	margin-top: var(--tbt-s5);
 }
 
-.tbtdd-sharefield {
-	display: flex;
-	flex-direction: column;
-	gap: 8px;
-	min-width: 0;
+.tbt .tbtdd-share__note {
+	margin-top: 0 !important;
 }
 
-.tbtdd-sharefield__label {
-	color: var(--tbt-ink);
-	font-family: var(--tbt-font-content);
-	font-size: 16px;
-	font-weight: 700;
-}
-
-.tbtdd-sharefield__row {
+.tbtdd-linkrow {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 12px;
+	gap: var(--tbt-s3);
 	align-items: center;
 }
 
-.tbtdd-sharefield__row input {
+.tbt .tbtdd-linkrow .tbtdd-input {
 	flex: 1 1 260px;
-	min-width: 0;
-	height: 44px;
-	margin: 0;
-	padding: 0 14px;
-	border: 1px solid var(--tbt-border);
-	border-radius: var(--tbt-radius-control);
-	background: var(--tbt-surface);
-	color: var(--tbt-ink);
-	font-family: var(--tbt-font-ui);
-	font-size: 16px;
+	width: auto !important;
 }
 
-.tbtdd-sharefield__row input:focus {
-	border-color: var(--tbt-blue);
-	box-shadow: var(--tbt-focus-ring);
-	outline: none;
+.tbtdd-another-row {
+	display: flex;
+	justify-content: center;
+	margin: var(--tbt-s6) 0 var(--tbt-s7);
 }
 
-.tbtdd-sharefield__hint {
-	color: var(--tbt-muted);
-	font-family: var(--tbt-font-ui);
-	font-size: 15px;
-	font-weight: 300;
-	line-height: 1.5;
+@media (max-width: 920px) {
+	.tbtdd-share {
+		grid-template-columns: 1fr;
+		justify-items: start;
+	}
+}
+
+@media (max-width: 580px) {
+	.tbt .tbtdd-btn--primary {
+		width: 100% !important;
+		padding-right: var(--tbt-s4) !important;
+		padding-left: var(--tbt-s4) !important;
+	}
 }
 
 /* ---------- Buttons ---------- */
@@ -665,29 +833,6 @@ body {
 	color: #FFFFFF;
 }
 
-/* The share panel's buttons, as in Test Maker: Copy is a blue-outlined pill,
-   Open a borderless link-weight button beside it. */
-.tbtdd-button--outline {
-	border: 1.5px solid var(--tbt-blue);
-	border-radius: var(--tbt-radius-button);
-	background: var(--tbt-surface);
-	color: var(--tbt-blue-dark);
-}
-
-.tbtdd-button--outline:hover {
-	border-color: var(--tbt-blue-dark);
-	background: var(--tbt-selected-bg);
-}
-
-.tbtdd-button--ghost {
-	border-color: transparent;
-	background: none;
-}
-
-.tbtdd-button--ghost:hover {
-	border-color: transparent;
-}
-
 /* ---------- Action rows ---------- */
 
 .tbtdd-actions {
@@ -712,23 +857,6 @@ body {
 	color: var(--tbt-muted);
 	font-family: var(--tbt-font-ui);
 	font-size: 14px;
-}
-
-/* ---------- The next exercise ----------
-   Swipe puts "Create another deck" in its own block under the saved result
-   rather than in the row of working buttons, at the size of a main action.
-   Same here: this one sits below stage 3, so finishing an exercise and
-   starting the next are visibly two different moves. */
-.tbtdd-next {
-	display: flex;
-	justify-content: center;
-	margin-top: 40px;
-}
-
-.tbtdd-button--next {
-	min-height: 60px;
-	padding: 0 44px;
-	font-size: 18px;
 }
 
 /* ---------- Library ---------- */
@@ -1021,11 +1149,13 @@ body {
 	justify-content: flex-end;
 }
 
-.tbtdd-exercise-row .tbtdd-share {
+.tbtdd-exercise-row__share {
 	grid-column: 1 / -1;
 }
 
-.tbtdd-exercise-row .tbtdd-sharebox {
+/* In a row the panel is its own box, so it needs no divider above it. */
+.tbtdd-exercise-row .tbtdd-share {
+	margin-top: 0;
 	padding: 24px;
 	border: 1px solid var(--tbt-border);
 	border-radius: var(--tbt-radius-card);
@@ -1117,12 +1247,6 @@ body {
 }
 
 @media (max-width: 760px) {
-	/* Full width rather than a wide pill floating in a narrow column. */
-	.tbtdd-button--next {
-		width: 100%;
-		padding: 0 20px;
-	}
-
 	.tbtdd-exercise-row {
 		grid-template-columns: minmax(0, 1fr);
 	}
@@ -1130,15 +1254,11 @@ body {
 	.tbtdd-exercise-row__actions {
 		justify-content: flex-start;
 	}
-
-	.tbtdd-sharebox {
-		grid-template-columns: minmax(0, 1fr);
-		justify-items: start;
-	}
 }
 
 @media (prefers-reduced-motion: reduce) {
 	.tbtdd-button,
+	.tbt .tbtdd-btn,
 	.tbtdd-exercise-row {
 		transition: none;
 	}

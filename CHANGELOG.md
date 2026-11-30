@@ -2,6 +2,43 @@
 
 All notable changes to TBT Drag & Drop.
 
+## 2.11.0
+
+Stage 3 is now **Approve and share**, built to the TBT standard
+(`docs/APPROVE-AND-SHARE-STANDARD.md`) so it looks and behaves like
+Translation Drill's.
+
+### Changed
+
+- **Heading and state line.** "Publish and share" becomes "Approve and share".
+  The static hint is replaced by a state line: *Not saved yet.* / *Draft —
+  students cannot open it yet.* / *Published — students with the link can do
+  the exercise.*
+- **Action row first, in a fixed order:** Save draft (drafts only) · Preview
+  as a student · Approve and publish, which reads *Save changes* once live ·
+  Back to draft (live only). A status line underneath says what the last save
+  did.
+- **Preview as a student** is a plain link to the saved page (the public page
+  when published, WordPress's preview link for a draft). It no longer saves
+  first, so it can no longer push unchecked edits to a live exercise.
+- **Share panel only when published:** QR code on the left; Student link with
+  Copy link and Open; Put it in a lesson underneath. The first publish scrolls
+  it into view. Copy buttons read *Copied!* for 1.6s.
+- **Create another exercise** follows the share panel (published, with a
+  link) instead of hiding on every edit.
+- The library's Share panel uses the same renderer and takes the new look; a
+  draft there still shows its "no public link" note.
+- Buttons, fields and the share grid use Drill 1.9.1's CSS for this stage,
+  ported with the `tbtdd-` prefix. The old share-panel and "next" rules are
+  removed.
+
+### Added
+
+- **Back to draft.** After a confirmation it saves the exercise as a draft.
+  On the server, an update that explicitly sends `status: "draft"` now moves
+  a published exercise back to draft; owner checks and the stored content are
+  unchanged. A save with no status still never unpublishes.
+
 ## 2.10.0
 
 The Share panel now works the way Test Maker's does.

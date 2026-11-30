@@ -136,11 +136,21 @@
 		return unescape(encodeURIComponent(prefix)).length;
 	}
 
+	/**
+	 * The clipboard API first; a hidden textarea and execCommand('copy') when
+	 * it is missing or refuses (no permission, not a secure context).
+	 */
 	function copyToClipboard(value) {
 		if (window.navigator.clipboard && window.navigator.clipboard.writeText) {
-			return window.navigator.clipboard.writeText(value);
+			return window.navigator.clipboard.writeText(value).catch(function () {
+				return copyWithTextarea(value);
+			});
 		}
 
+		return copyWithTextarea(value);
+	}
+
+	function copyWithTextarea(value) {
 		return new Promise(function (resolve, reject) {
 			var field = document.createElement('textarea');
 			field.value = value;
@@ -184,19 +194,22 @@
 	   ================================================================== */
 
 	/**
-	 * The share panel, used by the generator's stage 3 and by a library row's
-	 * Share button, laid out as Test Maker's: the QR code beside the student
-	 * link, and the shortcode that puts the exercise in a lesson.
+	 * The share panel, used by the generator's last stage and by a library
+	 * row's Share button, laid out as Translation Drill's (see
+	 * docs/APPROVE-AND-SHARE-STANDARD.md): the QR code beside the student
+	 * link, and the shortcode that puts the exercise in a lesson under it.
 	 *
-	 * A draft has no public page, so it gets a note where the link and QR code
-	 * would be. Its shortcode still renders, so that field stays.
+	 * The generator only draws it for a published exercise. The library also
+	 * opens it for a draft, which has no public page, so it gets a note where
+	 * the link and QR code would be; its shortcode still renders, so that
+	 * field stays.
 	 *
 	 * @param {{status:string, permalink:string, shortcode:string}} exercise
 	 * @return {HTMLElement}
 	 */
 	function shareBody(exercise) {
-		var panel = el('div', 'tbtdd-sharebox');
-		var body = el('div', 'tbtdd-sharebox__body');
+		var panel = el('div', 'tbtdd-share');
+		var body = el('div', 'tbtdd-share-body');
 		var link = exercise.status === 'publish' ? (exercise.permalink || '') : '';
 
 		if (link) {
@@ -204,14 +217,14 @@
 			qr.setAttribute('aria-label', t('qrLabel'));
 			panel.appendChild(qr);
 
-			var open = el('a', 'tbtdd-button tbtdd-button--ghost', t('open'));
+			var open = el('a', 'tbtdd-btn tbtdd-btn--ghost tbtdd-btn--fill', t('open'));
 			open.href = link;
 			open.target = '_blank';
 			open.rel = 'noopener';
 
 			body.appendChild(shareField(t('studentLink'), link, t('copyLink'), open, t('linkHint')));
 		} else {
-			body.appendChild(el('p', 'tbtdd-hint tbtdd-sharebox__note', t('draftNoLink')));
+			body.appendChild(el('p', 'tbtdd-help tbtdd-share__note', t('draftNoLink')));
 		}
 
 		if (exercise.shortcode) {
@@ -229,17 +242,18 @@
 
 	/**
 	 * One labelled, read-only field with its Copy button, an optional extra
-	 * control after it, and a hint underneath.
+	 * control after it, and a help line underneath.
 	 */
 	function shareField(labelText, value, copyLabel, extra, hintText) {
 		var wrap = el('div', 'tbtdd-sharefield');
 		var id = 'tbtdd-share-' + Math.random().toString(36).slice(2, 9);
-		var label = el('label', 'tbtdd-sharefield__label', labelText);
-		var row = el('div', 'tbtdd-sharefield__row');
+		var label = el('label', 'tbtdd-label', labelText);
+		var row = el('div', 'tbtdd-linkrow');
 		var input = document.createElement('input');
-		var button = el('button', 'tbtdd-button tbtdd-button--outline', copyLabel);
+		var button = el('button', 'tbtdd-btn tbtdd-btn--ghost', copyLabel);
 
 		input.type = 'text';
+		input.className = 'tbtdd-input tbtdd-input--mono';
 		input.readOnly = true;
 		input.value = value;
 		input.id = id;
@@ -256,7 +270,7 @@
 
 		wrap.append(label, row);
 		if (hintText) {
-			wrap.appendChild(el('span', 'tbtdd-sharefield__hint', hintText));
+			wrap.appendChild(el('p', 'tbtdd-help', hintText));
 		}
 		return wrap;
 	}
@@ -701,7 +715,9 @@
 		var saveStatus = root.querySelector('[data-tbtdd-save-status]');
 		var publishButton = root.querySelector('[data-tbtdd-publish]');
 		var draftButton = root.querySelector('[data-tbtdd-draft]');
-		var previewButton = root.querySelector('[data-tbtdd-preview]');
+		var previewLink = root.querySelector('[data-tbtdd-preview]');
+		var unpublishButton = root.querySelector('[data-tbtdd-unpublish]');
+		var stateLine = root.querySelector('[data-tbtdd-state-line]');
 		var discardRow = root.querySelector('[data-tbtdd-discard-row]');
 		var discardButton = root.querySelector('[data-tbtdd-discard]');
 		var discardStatus = root.querySelector('[data-tbtdd-discard-status]');
@@ -709,6 +725,8 @@
 		// The block below stage 3, which is what is shown or hidden: the link
 		// inside it is only ever given its href.
 		var createNewRow = root.querySelector('[data-tbtdd-next]');
+		var permalink = shareBox ? (shareBox.getAttribute('data-tbtdd-permalink') || '') : '';
+		var shortcode = shareBox ? (shareBox.getAttribute('data-tbtdd-shortcode') || '') : '';
 
 		var picker = createPicker({
 			root: root.querySelector('[data-tbtdd-picker]'),
@@ -718,17 +736,6 @@
 		});
 
 		bindCopies(root);
-
-		// The page arrives with the saved exercise's link and shortcode on the
-		// share box; the panel itself is drawn here, as it is after a save.
-		if (shareBox && exerciseId) {
-			renderShare({
-				id: exerciseId,
-				status: status,
-				permalink: shareBox.getAttribute('data-tbtdd-permalink') || '',
-				shortcode: shareBox.getAttribute('data-tbtdd-shortcode') || ''
-			});
-		}
 
 		function fieldValue(field) {
 			return field ? field.value : '';
@@ -781,28 +788,7 @@
 			}
 		}
 
-		function showCreateNew() {
-			if (!createNewLink || !createNewRow) {
-				return;
-			}
-
-			var target = createNewUrl();
-			if (!target) {
-				return;
-			}
-
-			createNewLink.href = target;
-			createNewRow.hidden = false;
-		}
-
-		/**
-		 * Any edit puts the exercise back in play: the saved state the link
-		 * offered to move on from is no longer what is on screen.
-		 */
 		function onEdit() {
-			if (createNewRow) {
-				createNewRow.hidden = true;
-			}
 			refreshStages();
 		}
 
@@ -823,29 +809,72 @@
 		}
 
 		/**
-		 * Rebuild the share panel from a saved exercise. Before the first
-		 * save there is nothing to share, so the box stays empty.
+		 * Bring the whole last stage in line with the saved state, per
+		 * docs/APPROVE-AND-SHARE-STANDARD.md §2: the state line, which buttons
+		 * show, the publish button's label, and — published with a link only —
+		 * the share panel and Create another below the stage.
+		 *
+		 * @return {boolean} Whether the share panel is showing.
 		 */
-		function renderShare(exercise) {
-			if (!shareBox) {
-				return;
+		function refreshApprove() {
+			var published = !!exerciseId && status === 'publish';
+			var live = published && !!permalink;
+			var previewTarget = published ? permalink : previewUrl;
+
+			if (stateLine) {
+				stateLine.textContent = !exerciseId
+					? t('stateNew')
+					: (published ? t('statePublished') : t('stateDraft'));
+			}
+			if (draftButton) {
+				draftButton.hidden = published;
+			}
+			if (previewLink) {
+				previewLink.hidden = !exerciseId || !previewTarget;
+				previewLink.href = previewTarget || '#';
+			}
+			if (publishButton) {
+				publishButton.textContent = published ? t('saveChanges') : t('approvePublish');
+			}
+			if (unpublishButton) {
+				unpublishButton.hidden = !published;
 			}
 
-			shareBox.replaceChildren();
-
-			if (!exercise || !exercise.id) {
-				return;
+			if (shareBox) {
+				shareBox.replaceChildren();
+				if (live) {
+					shareBox.appendChild(shareBody({ status: status, permalink: permalink, shortcode: shortcode }));
+				}
+				shareBox.hidden = !live;
 			}
 
-			shareBox.appendChild(shareBody(exercise));
+			if (createNewRow && createNewLink) {
+				var target = live ? createNewUrl() : '';
+				if (target) {
+					createNewLink.href = target;
+				}
+				createNewRow.hidden = !target;
+			}
+
+			return live;
 		}
 
 		function setBusy(busy) {
-			[publishButton, draftButton, previewButton].forEach(function (button) {
+			[draftButton, publishButton, unpublishButton].forEach(function (button) {
 				if (button) {
 					button.disabled = busy;
 				}
 			});
+			// An <a> cannot be disabled, so it is taken out of reach instead.
+			if (previewLink) {
+				if (busy) {
+					previewLink.setAttribute('aria-disabled', 'true');
+					previewLink.style.pointerEvents = 'none';
+				} else {
+					previewLink.removeAttribute('aria-disabled');
+					previewLink.style.pointerEvents = '';
+				}
+			}
 		}
 
 		/**
@@ -865,7 +894,14 @@
 			return '';
 		}
 
-		function save(publish, then) {
+		/**
+		 * Save as a draft (publish false) or published (publish true).
+		 *
+		 * A draft save of a published exercise is the explicit Back to draft:
+		 * the server takes it offline. Save draft itself is hidden while live,
+		 * so nothing else sends one.
+		 */
+		function save(publish) {
 			if (publish) {
 				var blocked = blockedReason();
 				if (blocked) {
@@ -873,6 +909,8 @@
 					return;
 				}
 			}
+
+			var wasPublished = !!exerciseId && status === 'publish';
 
 			setBusy(true);
 			if (saveStatus) {
@@ -889,28 +927,35 @@
 					exerciseId = exercise.id;
 					root.setAttribute('data-tbtdd-exercise-id', String(exercise.id));
 				}
-				if (exercise.preview) {
+				if (typeof exercise.preview === 'string') {
 					previewUrl = exercise.preview;
+				}
+				if (typeof exercise.permalink === 'string') {
+					permalink = exercise.permalink;
+				}
+				if (typeof exercise.shortcode === 'string') {
+					shortcode = exercise.shortcode;
 				}
 
 				status = response.status || status;
 				root.setAttribute('data-tbtdd-status', status);
 
+				var published = status === 'publish';
 				if (saveStatus) {
-					saveStatus.textContent = status === 'publish' ? t('savedPublished') : t('savedDraft');
+					saveStatus.textContent = !published
+						? t('savedDraft')
+						: (wasPublished ? t('savedLive') : t('savedPublished'));
 				}
 				if (response.message) {
 					notify(root, response.message, true);
 				}
 
-				renderShare(exercise);
 				syncExtras(exercise);
 				syncDiscard();
 				refreshStages();
-				showCreateNew();
 
-				if (typeof then === 'function') {
-					then(exercise);
+				if (refreshApprove() && published && !wasPublished && shareBox) {
+					shareBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
 				}
 			}).catch(function (error) {
 				if (saveStatus) {
@@ -939,24 +984,6 @@
 			if (discardRow) {
 				discardRow.hidden = !exerciseId || status !== 'draft';
 			}
-		}
-
-		/**
-		 * Preview always saves first: previewing a draft that does not yet
-		 * contain what is on screen is worse than a moment's wait.
-		 */
-		function preview() {
-			save(false, function (exercise) {
-				var target = (exercise && exercise.status === 'publish' && exercise.permalink)
-					? exercise.permalink
-					: previewUrl;
-
-				if (target) {
-					window.open(target, '_blank', 'noopener');
-				} else {
-					notify(root, t('previewUnsaved'), true);
-				}
-			});
 		}
 
 		function discard() {
@@ -1026,8 +1053,12 @@
 				save(false);
 			});
 		}
-		if (previewButton) {
-			previewButton.addEventListener('click', preview);
+		if (unpublishButton) {
+			unpublishButton.addEventListener('click', function () {
+				if (window.confirm(t('confirmUnpublish'))) {
+					save(false);
+				}
+			});
 		}
 		if (discardButton) {
 			discardButton.addEventListener('click', discard);
@@ -1036,6 +1067,7 @@
 		picker.setText(fieldValue(textField), initialGaps(root));
 		syncDiscard();
 		refreshStages();
+		refreshApprove();
 	}
 
 	function initialGaps(root) {
@@ -1368,7 +1400,7 @@
 			var main = el('div', 'tbtdd-exercise-row__main');
 			var meta = el('p', 'tbtdd-exercise-row__meta');
 			var actions = el('div', 'tbtdd-exercise-row__actions');
-			var share = el('div', 'tbtdd-share');
+			var share = el('div', 'tbtdd-exercise-row__share');
 			var badge = el(
 				'span',
 				'tbtdd-badge ' + (exercise.status === 'publish' ? 'tbtdd-badge--published' : 'tbtdd-badge--draft'),

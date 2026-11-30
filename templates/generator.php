@@ -170,12 +170,37 @@ foreach ( Exercise_Repository::resolve_positions( (string) $data['text'], (array
 		</div>
 	</section>
 
+	<?php
+	/*
+	 * The last stage follows docs/APPROVE-AND-SHARE-STANDARD.md, with
+	 * Translation Drill as the reference: the state line, then the action row
+	 * in its fixed order, the status line, and the share panel (published
+	 * only). tools.js sets every visibility and text from the saved state; the
+	 * markup below is the never-saved starting point.
+	 */
+	$tbtdd_published = $exercise_id && 'publish' === $status;
+	if ( ! $exercise_id ) {
+		$tbtdd_state_line = __( 'Not saved yet.', 'tbt-drag-drop' );
+	} elseif ( $tbtdd_published ) {
+		$tbtdd_state_line = __( 'Published — students with the link can do the exercise.', 'tbt-drag-drop' );
+	} else {
+		$tbtdd_state_line = __( 'Draft — students cannot open it yet.', 'tbt-drag-drop' );
+	}
+	?>
 	<section class="tbtdd-stage" data-tbtdd-stage="3" data-state="active">
 		<div class="tbtdd-stage__head">
 			<span class="tbtdd-stage__no"><?php esc_html_e( 'Stage 3.', 'tbt-drag-drop' ); ?></span>
-			<h2 class="tbtdd-stage__name"><?php esc_html_e( 'Publish and share', 'tbt-drag-drop' ); ?></h2>
+			<h2 class="tbtdd-stage__name"><?php esc_html_e( 'Approve and share', 'tbt-drag-drop' ); ?></h2>
 		</div>
-		<p class="tbtdd-hint"><?php esc_html_e( 'Send students the link or the QR code, or put the exercise in a lesson page.', 'tbt-drag-drop' ); ?></p>
+		<p class="tbtdd-hint" data-tbtdd-state-line><?php echo esc_html( $tbtdd_state_line ); ?></p>
+
+		<div class="tbtdd-save-row">
+			<button type="button" class="tbtdd-btn tbtdd-btn--ghost" data-tbtdd-draft <?php echo $tbtdd_published ? 'hidden' : ''; ?>><?php esc_html_e( 'Save draft', 'tbt-drag-drop' ); ?></button>
+			<a class="tbtdd-btn tbtdd-btn--ghost" data-tbtdd-preview href="#" target="_blank" rel="noopener" hidden><?php esc_html_e( 'Preview as a student', 'tbt-drag-drop' ); ?></a>
+			<button type="button" class="tbtdd-btn tbtdd-btn--primary" data-tbtdd-publish><?php echo $tbtdd_published ? esc_html__( 'Save changes', 'tbt-drag-drop' ) : esc_html__( 'Approve and publish', 'tbt-drag-drop' ); ?></button>
+			<button type="button" class="tbtdd-linkbtn" data-tbtdd-unpublish <?php echo $tbtdd_published ? '' : 'hidden'; ?>><?php esc_html_e( 'Back to draft', 'tbt-drag-drop' ); ?></button>
+		</div>
+		<p class="tbtdd-saved-msg" data-tbtdd-save-status role="status" aria-live="polite"></p>
 
 		<?php
 		/*
@@ -185,32 +210,23 @@ foreach ( Exercise_Repository::resolve_positions( (string) $data['text'], (array
 		 */
 		?>
 		<div
-			class="tbtdd-share"
 			data-tbtdd-share
 			data-tbtdd-permalink="<?php echo esc_url( (string) $permalink ); ?>"
 			data-tbtdd-shortcode="<?php echo esc_attr( $tbtdd_shortcode ); ?>"
+			hidden
 		></div>
-
-		<div class="tbtdd-actions">
-			<button type="button" class="tbtdd-button tbtdd-button--primary" data-tbtdd-publish><?php esc_html_e( 'Publish exercise', 'tbt-drag-drop' ); ?></button>
-			<button type="button" class="tbtdd-button" data-tbtdd-preview><?php esc_html_e( 'Preview as student', 'tbt-drag-drop' ); ?></button>
-			<button type="button" class="tbtdd-button" data-tbtdd-draft><?php esc_html_e( 'Save draft', 'tbt-drag-drop' ); ?></button>
-			<span class="tbtdd-status" data-tbtdd-save-status role="status" aria-live="polite"></span>
-		</div>
 	</section>
 
 	<?php
 	/*
 	 * Below the stage, not inside its button row: finishing this exercise and
-	 * starting the next one are different moves, and the row is where the
-	 * teacher works on the exercise they still have open. Revealed by tools.js
-	 * once the exercise is saved and hidden again the moment anything is
-	 * edited; tools.js sets the href from the generator URL with exercise_id
-	 * dropped, and leaves it hidden if none resolves.
+	 * starting the next one are different moves. Shown with the share panel
+	 * (published, with a link); tools.js sets the href from the generator URL
+	 * with exercise_id dropped, and leaves it hidden if none resolves.
 	 */
 	?>
-	<div class="tbtdd-next" data-tbtdd-next hidden>
-		<a class="tbtdd-button tbtdd-button--primary tbtdd-button--next" data-tbtdd-create-new href="#"><?php esc_html_e( 'Create another exercise', 'tbt-drag-drop' ); ?></a>
+	<div class="tbtdd-another-row" data-tbtdd-next hidden>
+		<a class="tbtdd-btn tbtdd-btn--primary" data-tbtdd-create-new href="#"><?php esc_html_e( 'Create another exercise', 'tbt-drag-drop' ); ?></a>
 	</div>
 
 	<?php
