@@ -11,10 +11,11 @@ Keep this file concise. It is loaded at the start of every Claude Code session.
 
 ## Project basics
 
-- WordPress plugin for The Blue Tree, version 2.10.0.
+- WordPress plugin for The Blue Tree, version 2.11.0.
 - Main plugin file: `drag-drop-exercises.php` — bootstrap only: header, constants, includes, hub item, activation hooks, `Plugin::instance()->boot()`.
 - Classes live in `includes/`, markup in `templates/`, assets in `assets/`, all under the `TBT\DragDrop` namespace.
 - The plugin creates `dd_exercise` items, publishes them at `/drag-and-drop/<slug>/`, and embeds them with `[dd_exercise]`.
+- The last builder stage follows docs/APPROVE-AND-SHARE-STANDARD.md; Drill is the reference.
 - Front-end authoring is `[tbt_drag_generator]` and `[tbt_drag_exercises]`; the wp-admin meta box is the second authoring path and both write through one repository class.
 - When TBT Hub is active, the post type nests under `TBT_HUB_SLUG`; otherwise it keeps its own WordPress menu.
 - Plain PHP/JavaScript/CSS. No framework, no build step, no bundler — do not add one.
