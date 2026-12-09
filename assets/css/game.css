@@ -11,7 +11,9 @@
  * hard dependency, so a fallback would hide a broken enqueue instead of
  * surfacing it.
  *
- * Desktop only, by decision: HTML5 drag plus click-to-place, no touch fallback.
+ * Desktop-first: HTML5 drag plus click-to-place. Phones (<= 640px) get a CSS
+ * layout at the end of this file, and tap word -> tap gap is the phone route —
+ * the click handlers fire on a tap. No touch event handling.
  */
 
 /* ---------- Sticky offsets ----------
@@ -28,10 +30,24 @@
 	--tbtdd-admin-offset: 0px;
 }
 
-/* 32px is the only admin bar height that matters here. Below 783px WordPress
-   grows the bar to 46px, but the bank has stopped sticking well before that. */
+/* WordPress's own admin bar heights. Below 783px the bar grows to 46px, and
+   the bank pins again on a phone, so that height matters too. Below 601px the
+   bar is no longer fixed and scrolls away with the page, leaving nothing to
+   clear. */
 body.admin-bar {
 	--tbtdd-admin-offset: 32px;
+}
+
+@media (max-width: 782px) {
+	body.admin-bar {
+		--tbtdd-admin-offset: 46px;
+	}
+}
+
+@media (max-width: 600px) {
+	body.admin-bar {
+		--tbtdd-admin-offset: 0px;
+	}
 }
 
 /* ---------- Shell ---------- */
@@ -272,10 +288,12 @@ body.single-dd_exercise {
 	position: static;
 }
 
-/* Below the breakpoint the tools already use. This is the half of that rule a
-   narrow window gets with no JavaScript at all, so it is not left to the class
-   above; the two thresholds are deliberately the same number. */
-@media (max-width: 1100px) {
+/* Tablet widths only: below the breakpoint the tools already use, but above
+   the phone layout, where the bank pins again because a phone has no room to
+   scroll back up to it. This is the half of that rule a narrow window gets
+   with no JavaScript at all, so it is not left to the class above; both
+   thresholds are deliberately the same numbers as in game.js. */
+@media (min-width: 641px) and (max-width: 1100px) {
 	.tbtdd-standalone .tbtdd-bank {
 		position: static;
 	}
@@ -294,6 +312,22 @@ body.single-dd_exercise {
 	color: var(--tbt-muted);
 	font-family: var(--tbt-font-ui);
 	font-size: 14px;
+}
+
+/* Two wordings, chosen by input device rather than screen width: a touch
+   tablet gets the tap line, a narrow desktop window keeps the Tab line. */
+.tbtdd-hint__touch {
+	display: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+	.tbtdd-hint__keys {
+		display: none;
+	}
+
+	.tbtdd-hint__touch {
+		display: inline;
+	}
 }
 
 /* ---------- Token ----------
@@ -625,6 +659,157 @@ body.single-dd_exercise {
 	color: var(--tbt-error);
 	font-family: var(--tbt-font-ui);
 	font-size: 14px;
+}
+
+/* ---------- Phone (<= 640px) ----------
+   One block, and last before reduced motion so it wins at equal specificity.
+   It also reaches an embedded exercise on a phone, which is intended; the
+   bank still pins only on the standalone page. */
+@media (max-width: 640px) {
+	:root {
+		--tbtdd-sticky-offset: 8px;
+	}
+
+	.tbtdd-standalone__inner {
+		width: calc(100% - 24px);
+		padding: 12px 0 96px;
+	}
+
+	/* Hero A — slim blue card. No tree, no fade. */
+	.tbtdd-hero {
+		display: block;
+		padding: 16px 18px;
+		border-radius: var(--tbt-radius-card);
+		background: var(--tbt-blue);
+	}
+
+	/* !important because Hub's [tbt_tree] styles its host inline. */
+	.tbtdd-hero .tbt-tree-host {
+		display: none !important;
+	}
+
+	.tbtdd-hero__logo {
+		display: none;
+	}
+
+	.tbtdd-hero__content {
+		max-width: none;
+	}
+
+	.tbtdd-hero__eyebrow {
+		margin: 0 0 4px;
+		font-size: 11px;
+	}
+
+	.tbtdd-hero__title {
+		font-size: 20px;
+		line-height: 1.2;
+		overflow-wrap: anywhere;
+	}
+
+	.tbtdd-hero__support {
+		margin-top: 6px;
+		font-size: 14.5px;
+		line-height: 1.45;
+	}
+
+	/* Bank */
+	.tbtdd-bank {
+		gap: 8px;
+		min-height: 0;
+		margin-top: 14px;
+		padding: 10px;
+	}
+
+	.tbtdd-token {
+		gap: 8px;
+		min-height: 40px;
+		padding: 6px 12px 6px 7px;
+		font-size: 16px;
+		line-height: 1.2;
+	}
+
+	.tbtdd-tag {
+		min-width: 20px;
+		height: 20px;
+		padding: 0 5px;
+		font-size: 11px;
+	}
+
+	.tbtdd-hint {
+		margin: 8px 2px 0;
+		font-size: 13px;
+		line-height: 1.4;
+	}
+
+	/* Reading */
+	.tbtdd-reading {
+		margin-top: 14px;
+		padding: 18px 16px;
+		border-radius: var(--tbt-radius-card);
+		font-size: 17px;
+		line-height: 2.05;
+		overflow-wrap: break-word;
+	}
+
+	.tbtdd-gap {
+		margin: 0 2px;
+	}
+
+	.tbtdd-tag--number {
+		top: -8px;
+		left: -6px;
+		min-width: 18px;
+		height: 18px;
+		font-size: 10.5px;
+		box-shadow: 0 0 0 2px var(--tbt-surface);
+	}
+
+	/* No border colour here, so the checked .is-correct / .is-wrong borders
+	   keep theirs. */
+	.tbtdd-slot {
+		min-width: 76px;
+		min-height: 34px;
+		padding: 0 4px;
+		border-radius: 10px;
+	}
+
+	.tbtdd-slot .tbtdd-token {
+		min-height: 0;
+		padding: 2px 6px;
+	}
+
+	.tbtdd-slot .tbtdd-tag--letter {
+		display: none;
+	}
+
+	/* A word is picked: every empty gap invites the tap. */
+	.tbtdd-exercise.is-picking .tbtdd-slot:not(.is-filled) {
+		border-color: var(--tbt-blue);
+		background: var(--tbt-selected-bg);
+	}
+
+	/* Actions */
+	.tbtdd-actions {
+		gap: 10px;
+		margin-top: 20px;
+	}
+
+	.tbtdd-button {
+		flex: 1 1 0;
+		min-height: 48px;
+		padding: 0 16px;
+	}
+
+	.tbtdd-button--cta {
+		flex-basis: 100%;
+		min-height: 52px;
+	}
+
+	.tbtdd-score {
+		flex-basis: 100%;
+		justify-content: center;
+	}
 }
 
 @media (prefers-reduced-motion: reduce) {

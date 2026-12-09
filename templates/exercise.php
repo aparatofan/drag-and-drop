@@ -98,11 +98,12 @@ $tbtdd_show_hero = empty( $args['compact'] ) && ( ! empty( $args['show_title'] )
 	/*
 	 * Not part of the teacher's instructions, which are stored per exercise:
 	 * this describes how the player works, so it is the plugin's line to
-	 * write and it appears on every exercise. Desktop wording on purpose —
-	 * the keyboard route exists for a touchpad, not for a phone.
+	 * write and it appears on every exercise. Two wordings, and game.css
+	 * shows one by input device rather than screen width: the Tab route on a
+	 * keyboard and touchpad, tap word → tap gap on a touchscreen.
 	 */
 	?>
-	<p class="tbtdd-hint"><?php esc_html_e( 'You can also press Tab to move between the gaps, then type the letter shown on a word to place it.', 'tbt-drag-drop' ); ?></p>
+	<p class="tbtdd-hint"><span class="tbtdd-hint__keys"><?php esc_html_e( 'You can also press Tab to move between the gaps, then type the letter shown on a word to place it.', 'tbt-drag-drop' ); ?></span><span class="tbtdd-hint__touch"><?php esc_html_e( 'Tap a word, then tap the gap where it goes.', 'tbt-drag-drop' ); ?></span></p>
 
 	<div class="tbtdd-reading" data-tbtdd-reading><?php
 		echo $reading_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built and escaped run by run in Renderer::reading_html().

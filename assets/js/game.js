@@ -5,7 +5,9 @@
  * plugin. The answers arrive in a JSON config block rather than on data-
  * attributes of the container, so there is one place to read them from.
  *
- * Desktop only, by decision: HTML5 drag plus click-to-place. No touch events.
+ * Desktop-first: HTML5 drag plus click-to-place. On a phone (<= 640px) the
+ * click handlers fire on a tap, so tap word -> tap gap is the phone route.
+ * No touch events.
  */
 (function () {
 	'use strict';
@@ -126,8 +128,10 @@
 	   measure: the bank still pins, it simply keeps its resting shadow. Nothing
 	   here can stop an exercise being played. */
 
-	// The same number as the media query in game.css, deliberately.
+	// The same numbers as the media queries in game.css, deliberately: the bank
+	// stays in flow between the two, and pins on a phone and on a desktop.
 	var STICKY_MIN_WIDTH = 1100;
+	var PHONE_MAX_WIDTH = 640;
 	var STICKY_MAX_SHARE = 0.34;
 
 	var headerMeasured = false;
@@ -217,7 +221,7 @@
 		   flow. Width alone cannot answer that — a short laptop screen at 1440px
 		   fails where a tall one passes — so it is measured rather than guessed. */
 		function tooTall() {
-			return window.innerWidth < STICKY_MIN_WIDTH
+			return (window.innerWidth > PHONE_MAX_WIDTH && window.innerWidth < STICKY_MIN_WIDTH)
 				|| bank.getBoundingClientRect().height > window.innerHeight * STICKY_MAX_SHARE;
 		}
 
@@ -327,6 +331,8 @@
 				picked.classList.remove('is-picked');
 				picked = null;
 			}
+
+			root.classList.remove('is-picking');
 		}
 
 		/**
@@ -408,6 +414,8 @@
 			clearPicked();
 			picked = token;
 			token.classList.add('is-picked');
+			// Styled only in the phone layout, where it lights the empty gaps.
+			root.classList.add('is-picking');
 			announce(sprintf(t('picked'), [token.dataset.tbtddToken]));
 		}
 

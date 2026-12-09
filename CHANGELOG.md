@@ -2,6 +2,39 @@
 
 All notable changes to TBT Drag & Drop.
 
+## 2.12.0
+
+A phone layout for the student player at 640px and below. Tablet and desktop
+are unchanged. The builder and library are out of scope. No schema change and
+no new touch code: tap word → tap gap uses the existing click handlers.
+
+### Changed
+
+- **Hero on a phone** is a slim blue card: no tree mark, no white fade, full
+  width copy, and a 20px title that wraps instead of running under the mark.
+- **Word bank on a phone** is compact (smaller chips, 10px padding) and pins
+  to the top of the screen again while the passage scrolls. It still stays in
+  flow from 641px to 1099px, and a bank taller than a third of the screen
+  still stays in flow at any width. `game.js` `tooTall()` and the media query
+  in `game.css` move together.
+- **Passage on a phone** reads at normal spacing: 17px at line-height 2.05
+  with 18px/16px padding, instead of 2.6 with 40px. Gaps are 76px wide, and a
+  placed word drops its letter badge.
+- **Buttons on a phone:** Check is full width, Show correct and Redo share a
+  row, and the score sits on its own row.
+- **Admin bar offset** follows WordPress on narrow screens: 46px below 783px,
+  and none below 601px, where the bar scrolls away.
+
+### Added
+
+- **Touch hint.** On a touchscreen the hint reads "Tap a word, then tap the
+  gap where it goes." The keyboard sentence stays for a mouse or touchpad. The
+  switch keys on the input device (`hover: none` and `pointer: coarse`), not
+  on the screen width.
+- **Empty gaps light up** on a phone once a word is picked, inviting the tap.
+  The player toggles `is-picking` on the exercise; it is styled only in the
+  phone layout.
+
 ## 2.11.0
 
 Stage 3 is now **Approve and share**, built to the TBT standard
