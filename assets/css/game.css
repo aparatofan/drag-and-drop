@@ -240,6 +240,12 @@ body.single-dd_exercise {
 	margin-top: 48px;
 	padding: 20px;
 	border: 1px solid var(--tbt-border);
+	/* Drag & Drop's own colour, so a lesson page is not all blue: Paraphrase
+	   is amber, Matching Game violet, Drag & Drop teal. A thick top edge on the
+	   bank and a thick left edge on the passage, nowhere else. The token is
+	   Hub's decorative teal, never a state colour, so it cannot be mistaken
+	   for the green of a correct answer. */
+	border-top: 5px solid var(--tbt-deco-teal);
 	border-radius: var(--tbt-radius-card);
 	/* The pale input tint, not the surface white: against a white passage card
 	   a white bank read as the same sheet of paper rather than as the tray the
@@ -421,6 +427,8 @@ body.single-dd_exercise {
 	margin-top: 32px;
 	padding: 40px;
 	border: 1px solid var(--tbt-border);
+	/* The other half of the teal edge; see .tbtdd-bank. */
+	border-left: 6px solid var(--tbt-deco-teal);
 	border-radius: var(--tbt-radius-panel);
 	background: var(--tbt-surface);
 	box-shadow: var(--tbt-shadow);

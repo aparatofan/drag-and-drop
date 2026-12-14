@@ -2,6 +2,19 @@
 
 All notable changes to TBT Drag & Drop.
 
+## 2.13.0
+
+Drag & Drop gets its own colour, teal, so a lesson page is not all blue
+(Paraphrase is amber, Matching Game violet). CSS only; no schema change.
+
+### Changed
+
+- **Word bank** has a 5px teal top edge.
+- **Passage** has a 6px teal left edge.
+- Both use Hub's `--tbt-deco-teal` token, on the embedded exercise and on
+  the exercise's own page, on every screen size. Nothing else changes colour:
+  the hero, buttons and badges stay blue, and right/wrong stay green/red.
+
 ## 2.12.0
 
 A phone layout for the student player at 640px and below. Tablet and desktop
